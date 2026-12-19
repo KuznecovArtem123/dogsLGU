@@ -1,0 +1,72 @@
+<Styles xmlns="https://github.com/avaloniaui">
+  <Design.PreviewWith>
+    <Window Width="600" Height="400">
+      <StackPanel>
+        <TextBlock Classes="heading" Text="Параметры породы собак"/>
+      <TextBox>asdasd</TextBox>
+      <Button Classes="primary">Определить</Button>
+      </StackPanel>
+    </Window>
+  </Design.PreviewWith>
+
+  <Style Selector="Window">
+    <Setter Property="Background" Value="#F3F7F2" />
+    <Setter Property="Foreground" Value="#24352B" />
+  </Style>
+
+  <Style Selector="TextBlock.heading">
+    <Setter Property="FontSize" Value="24" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="#244C37" />
+  </Style>
+
+  <Style Selector="TextBlock.section-title">
+    <Setter Property="FontSize" Value="18" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="#315B43" />
+  </Style>
+
+  <Style Selector="Border.card">
+    <Setter Property="Background" Value="White" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Padding" Value="18" />
+    <Setter Property="Margin" Value="0,4" />
+    <Setter Property="BorderBrush" Value="#DCE8DD" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+
+  <Style Selector="TextBox">
+    <Setter Property="MinHeight" Value="38" />
+    <Setter Property="Padding" Value="10,7" />
+  </Style>
+
+  <Style Selector="TextBox:focus">
+    <Setter Property="BorderBrush" Value="#4D8A61" />
+  </Style>
+
+  <Style Selector="Button">
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="Padding" Value="14,7" />
+  </Style>
+
+  <Style Selector="Button.primary">
+    <Setter Property="Background" Value="#39734D" />
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <Style Selector="Button.primary:pointerover">
+    <Setter Property="Background" Value="#2D603F" />
+  </Style>
+
+  <Style Selector="TextBlock.result">
+    <Setter Property="FontSize" Value="17" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="#244C37" />
+  </Style>
+
+  <Style Selector="TextBlock.status">
+    <Setter Property="Foreground" Value="#587061" />
+    <Setter Property="FontSize" Value="13" />
+  </Style>
+</Styles>

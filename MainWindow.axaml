@@ -5,5 +5,95 @@
         Width="860" Height="650"
         MinWidth="720" MinHeight="560">
 
+  <Window.Styles>
+    <StyleInclude Source="avares://dogs/Styles/MyStyles.axaml" />
+  </Window.Styles>
 
+  <Grid RowDefinitions="Auto,Auto,*,Auto">
+    <!-- Основная часть окна -->
+      <StackPanel Spacing="14" Margin="24">
+
+        <TextBlock Classes="heading" Text="Параметры породы собак" />
+
+        <TextBlock Classes="section-title" Text="Введите данные и выберите нужный расчёт."
+                   TextWrapping="Wrap" />
+
+        <!-- Исходные данные -->
+        <TextBlock Classes="section-title"  Text="Исходные данные"
+                   FontSize="18"
+                   FontWeight="SemiBold" />
+
+        <Grid ColumnDefinitions="220,*"
+              RowDefinitions="Auto,Auto,Auto"
+              ColumnSpacing="12"
+              RowSpacing="10">
+
+          <TextBlock Grid.Row="0"
+                     Text="Название породы:"
+                     VerticalAlignment="Center" />
+          <TextBox x:Name="BreedInput"
+                   Grid.Row="0" Grid.Column="1"
+                   PlaceholderText="Например, лабрадор" />
+
+          <TextBlock Grid.Row="1"
+                     Text="Высота в холке (см):"
+                     VerticalAlignment="Center" />
+          <TextBox x:Name="HeightInput"
+                   Grid.Row="1" Grid.Column="1"
+                   PlaceholderText="Например, 55" />
+
+          <TextBlock Grid.Row="2"
+                     Text="Вес (кг):"
+                     VerticalAlignment="Center" />
+          <TextBox x:Name="WeightInput"
+                   Grid.Row="2" Grid.Column="1"
+                   PlaceholderText="Например, 28" />
+        </Grid>
+
+        <!-- Выбор операции -->
+        <TextBlock Classes="section-title" 
+                   Text="Выберите операцию"
+                   FontSize="18"
+                   FontWeight="SemiBold" />
+
+        <RadioButton x:Name="SizeChoice"
+                     GroupName="Operation"
+                     Content="Определить размерную группу"
+                     IsChecked="True" />
+
+        <RadioButton x:Name="IndexChoice"
+                     GroupName="Operation"
+                     Content="Рассчитать индекс массивности" />
+
+        <RadioButton x:Name="FeedChoice"
+                     GroupName="Operation"
+                     Content="Рассчитать суточную норму корма" />
+
+        <CheckBox x:Name="ActiveCheck"
+                  Content="Повышенная активность (+15% к норме корма)" />
+
+        <Button Content="Рассчитать"
+                Classes="primary"
+                HorizontalAlignment="Left"
+                />
+
+        <!-- Результат и сообщение о вводе -->
+        <TextBlock Text="Результат"
+                   Classes="section-title"
+                   FontSize="18"
+                   FontWeight="SemiBold" />
+
+        <TextBlock x:Name="ResultText"
+                   Classes="result"
+                   Text="Здесь появится результат расчёта."
+                   TextWrapping="Wrap"
+                   FontSize="16" />
+
+        <TextBlock x:Name="StatusText"
+                   TextWrapping="Wrap" />
+
+      </StackPanel>
+
+
+  </Grid>
 </Window>
