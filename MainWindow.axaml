@@ -2,7 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="dogs.MainWindow"
         Title="Параметры породы собак"
-        Width="860" Height="650"
+        Width="860" Height="700"
         MinWidth="720" MinHeight="560">
 
   <Window.Styles>
@@ -10,91 +10,87 @@
   </Window.Styles>
 
   <Grid RowDefinitions="Auto,Auto,*,Auto">
-    <!-- Основная часть окна -->
-      <StackPanel Spacing="14" Margin="24">
+    <Menu Grid.Row="0">
+      <MenuItem Header="Файл">
+        <MenuItem Header="Рассчитать" Click="Calculate_Click" />
+        <MenuItem Header="Очистить поля" Click="Clear_Click" />
+        <Separator />
+        <MenuItem Header="Выход" Click="Exit_Click" />
+      </MenuItem>
+      <MenuItem Header="Вид">
+        <MenuItem Header="Показать панель инструментов"
+                  ToggleType="CheckBox"
+                  IsChecked="True"
+                  Click="ToggleToolbar_Click" />
+      </MenuItem>
+      <MenuItem Header="Справка">
+        <MenuItem Header="О программе" Click="About_Click" />
+      </MenuItem>
+    </Menu>
 
+    <StackPanel x:Name="Toolbar"
+                Grid.Row="1"
+                Orientation="Horizontal"
+                Spacing="8"
+                Margin="16,8">
+      <Button Content="Рассчитать" Classes="primary" Click="Calculate_Click" />
+      <Button Content="Очистить" Click="Clear_Click" />
+      <Button Content="О программе" Click="About_Click" />
+    </StackPanel>
+
+    <ScrollViewer Grid.Row="2">
+      <StackPanel Spacing="14" Margin="24" MaxWidth="680" HorizontalAlignment="Center">
         <TextBlock Classes="heading" Text="Параметры породы собак" />
+        <TextBlock Text="Введите данные, выберите операцию и нажмите «Рассчитать»." TextWrapping="Wrap" />
 
-        <TextBlock Classes="section-title" Text="Введите данные и выберите нужный расчёт."
-                   TextWrapping="Wrap" />
+        <Border Classes="card">
+          <StackPanel Spacing="12">
+            <TextBlock Classes="section-title" Text="Исходные данные" />
+            <Grid ColumnDefinitions="220,*"
+                  RowDefinitions="Auto,Auto,Auto"
+                  ColumnSpacing="12"
+                  RowSpacing="10">
+              <TextBlock Grid.Row="0" Text="Название породы:" VerticalAlignment="Center" />
+              <TextBox x:Name="BreedInput" Grid.Row="0" Grid.Column="1" PlaceholderText="Например, лабрадор" />
+              <TextBlock Grid.Row="1" Text="Высота в холке (см):" VerticalAlignment="Center" />
+              <TextBox x:Name="HeightInput" Grid.Row="1" Grid.Column="1" PlaceholderText="Целое число, например 55" />
+              <TextBlock Grid.Row="2" Text="Вес (кг):" VerticalAlignment="Center" />
+              <TextBox x:Name="WeightInput" Grid.Row="2" Grid.Column="1" PlaceholderText="Целое число, например 28" />
+            </Grid>
+          </StackPanel>
+        </Border>
 
-        <!-- Исходные данные -->
-        <TextBlock Classes="section-title"  Text="Исходные данные"
-                   FontSize="18"
-                   FontWeight="SemiBold" />
+        <Border Classes="card">
+          <StackPanel Spacing="10">
+            <TextBlock Classes="section-title" Text="Выберите операцию" />
+            <RadioButton x:Name="SizeChoice" GroupName="Operation"
+                         Content="Определить размерную группу" IsChecked="True" />
+            <RadioButton x:Name="IndexChoice" GroupName="Operation"
+                         Content="Рассчитать индекс массивности" />
+            <RadioButton x:Name="FeedChoice" GroupName="Operation"
+                         Content="Рассчитать суточную норму корма" />
+            <CheckBox x:Name="ActiveCheck"
+                      Content="Повышенная активность (+15% к норме корма)" />
+          </StackPanel>
+        </Border>
 
-        <Grid ColumnDefinitions="220,*"
-              RowDefinitions="Auto,Auto,Auto"
-              ColumnSpacing="12"
-              RowSpacing="10">
+        <Button Content="Рассчитать" Classes="primary"
+                HorizontalAlignment="Left" Click="Calculate_Click" />
 
-          <TextBlock Grid.Row="0"
-                     Text="Название породы:"
-                     VerticalAlignment="Center" />
-          <TextBox x:Name="BreedInput"
-                   Grid.Row="0" Grid.Column="1"
-                   PlaceholderText="Например, лабрадор" />
-
-          <TextBlock Grid.Row="1"
-                     Text="Высота в холке (см):"
-                     VerticalAlignment="Center" />
-          <TextBox x:Name="HeightInput"
-                   Grid.Row="1" Grid.Column="1"
-                   PlaceholderText="Например, 55" />
-
-          <TextBlock Grid.Row="2"
-                     Text="Вес (кг):"
-                     VerticalAlignment="Center" />
-          <TextBox x:Name="WeightInput"
-                   Grid.Row="2" Grid.Column="1"
-                   PlaceholderText="Например, 28" />
-        </Grid>
-
-        <!-- Выбор операции -->
-        <TextBlock Classes="section-title" 
-                   Text="Выберите операцию"
-                   FontSize="18"
-                   FontWeight="SemiBold" />
-
-        <RadioButton x:Name="SizeChoice"
-                     GroupName="Operation"
-                     Content="Определить размерную группу"
-                     IsChecked="True" />
-
-        <RadioButton x:Name="IndexChoice"
-                     GroupName="Operation"
-                     Content="Рассчитать индекс массивности" />
-
-        <RadioButton x:Name="FeedChoice"
-                     GroupName="Operation"
-                     Content="Рассчитать суточную норму корма" />
-
-        <CheckBox x:Name="ActiveCheck"
-                  Content="Повышенная активность (+15% к норме корма)" />
-
-        <Button Content="Рассчитать"
-                Classes="primary"
-                HorizontalAlignment="Left"
-                Click="Calculate_Click" />
-
-        <!-- Результат и сообщение о вводе -->
-        <TextBlock Text="Результат"
-                   Classes="section-title"
-                   FontSize="18"
-                   FontWeight="SemiBold" />
-
-        <TextBlock x:Name="ResultText"
-                   Classes="result"
-                   Text="Здесь появится результат расчёта."
-                   TextWrapping="Wrap"
-                   FontSize="16" />
-
-        <TextBlock x:Name="StatusText"
-                   Classes="status"
-                   TextWrapping="Wrap" />
-
+        <Border Classes="card">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="section-title" Text="Результат" />
+            <TextBlock x:Name="ResultText" Classes="result"
+                       Text="Здесь появится результат расчёта."
+                       TextWrapping="Wrap" />
+            <TextBlock x:Name="StatusText" Classes="status" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
       </StackPanel>
+    </ScrollViewer>
 
-
+    <Border Grid.Row="3" Padding="12,7">
+      <TextBlock x:Name="StatusBar" Classes="status" Text="Готово" />
+    </Border>
   </Grid>
 </Window>
