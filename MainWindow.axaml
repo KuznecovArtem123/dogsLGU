@@ -13,8 +13,15 @@
 
   <Grid RowDefinitions="Auto,Auto,*,Auto">
     <Menu Grid.Row="0">
-      <MenuItem Header="Файл">
+      <MenuItem Header="Меню">
         <MenuItem Header="Очистить поля" Click="Clear_Click" />
+        <Separator />
+        <MenuItem Header="Показать панель инструментов"
+                  ToggleType="CheckBox"
+                  IsChecked="True" Click="ToggleToolbar_Click" />
+        <Separator />
+        <MenuItem Header="Параметры окна" Click="Settings_Click" />
+        <MenuItem Header="О программе" Click="About_Click" />
         <Separator />
         <MenuItem Header="Выход" Click="Exit_Click" />
       </MenuItem>
@@ -25,17 +32,6 @@
                   Click="IndexCalculation_Click" />
         <MenuItem x:Name="FeedMenuItem" Header="Суточная норма корма"
                   Click="FeedCalculation_Click" />
-      </MenuItem>
-      <MenuItem Header="Вид">
-        <MenuItem Header="Показать панель инструментов"
-                  ToggleType="CheckBox"
-                  IsChecked="True" Click="ToggleToolbar_Click" />
-      </MenuItem>
-      <MenuItem Header="Настройки">
-        <MenuItem Header="Параметры окна" Click="Settings_Click" />
-      </MenuItem>
-      <MenuItem Header="Справка">
-        <MenuItem Header="О программе" Click="About_Click" />
       </MenuItem>
     </Menu>
 
