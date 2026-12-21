@@ -75,7 +75,7 @@
         <Button Content="Рассчитать"
                 Classes="primary"
                 HorizontalAlignment="Left"
-                />
+                Click="Calculate_Click" />
 
         <!-- Результат и сообщение о вводе -->
         <TextBlock Text="Результат"
@@ -90,6 +90,7 @@
                    FontSize="16" />
 
         <TextBlock x:Name="StatusText"
+                   Classes="status"
                    TextWrapping="Wrap" />
 
       </StackPanel>
