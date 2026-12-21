@@ -1,122 +1,169 @@
 using System;
+using System.ComponentModel;
 using System.Globalization;
+using System.IO;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Styling;
 
 namespace dogs;
 
-public partial class MainWindow : Window
+public partial class MainWindow : Window, INotifyPropertyChanged
 {
+    private readonly string _settingsPath = Path.Combine(AppContext.BaseDirectory, "settings.txt");
+    private string _themeValue = "Default";
+    private string _resultText = "Введите данные о породе собаки.";
+    private string _statusMessage = "Выберите расчёт на панели инструментов или в меню «Расчёт».";
+    private bool _isHighActivity;
+    private bool _isToolbarVisible = true;
+
+    public string ResultText
+    {
+        get => _resultText;
+        private set
+        {
+            if (_resultText == value) return;
+            _resultText = value;
+            OnPropertyChanged(nameof(ResultText));
+        }
+    }
+
+    public string StatusMessage
+    {
+        get => _statusMessage;
+        private set
+        {
+            if (_statusMessage == value) return;
+            _statusMessage = value;
+            OnPropertyChanged(nameof(StatusMessage));
+        }
+    }
+
+    // Изменение флажка само по себе не запускает расчёт. Выбранная операция
+    // считывает его значение при следующем нажатии своей кнопки.
+    public bool IsHighActivity
+    {
+        get => _isHighActivity;
+        set { if (_isHighActivity != value) { _isHighActivity = value; OnPropertyChanged(nameof(IsHighActivity)); } }
+    }
+
+    public bool IsToolbarVisible
+    {
+        get => _isToolbarVisible;
+        set { if (_isToolbarVisible != value) { _isToolbarVisible = value; OnPropertyChanged(nameof(IsToolbarVisible)); } }
+    }
+
+    public new event PropertyChangedEventHandler? PropertyChanged;
+
     public MainWindow()
     {
         InitializeComponent();
+
+        DataContext = this;
+        LoadSettings();
     }
 
-    // Меню, панель инструментов и кнопка на форме используют этот общий обработчик.
-    private void Calculate_Click(object? sender, RoutedEventArgs e)
-    {
-        ResultText.Text = string.Empty;
-        StatusText.Text = string.Empty;
+    private void SizeCalculation_Click(object? sender, RoutedEventArgs e) => Recalculate(CalculationMode.SizeGroup);
+    private void IndexCalculation_Click(object? sender, RoutedEventArgs e) => Recalculate(CalculationMode.MassIndex);
+    private void FeedCalculation_Click(object? sender, RoutedEventArgs e) => Recalculate(CalculationMode.DailyFeed);
 
+    private void Recalculate(CalculationMode calculationMode)
+    {
         string? breed = BreedInput.Text;
         if (string.IsNullOrWhiteSpace(breed))
         {
-            ShowInputError("Введите название породы.");
-            BreedInput.Focus();
+            ShowValidationMessage("Введите название породы.");
             return;
         }
 
-        if (!TryReadPositiveInteger(HeightInput.Text, "Высота в холке", 150, out int height))
+        if (!TryReadPositiveInteger(HeightInput.Text, "Высота в холке", 150, out int height, out string error))
         {
-            HeightInput.Focus();
+            ShowValidationMessage(error);
             return;
         }
 
-        if (!TryReadPositiveInteger(WeightInput.Text, "Вес", 200, out int weight))
+        if (!TryReadPositiveInteger(WeightInput.Text, "Вес", 200, out int weight, out error))
         {
-            WeightInput.Focus();
-            return;
-        }
-
-        if (SizeChoice.IsChecked != true && IndexChoice.IsChecked != true && FeedChoice.IsChecked != true)
-        {
-            ShowInputError("Выберите операцию для расчёта.");
+            ShowValidationMessage(error);
             return;
         }
 
         string cleanBreed = breed.Trim();
-        if (SizeChoice.IsChecked == true)
+        switch (calculationMode)
         {
-            // Учебные границы группы: малая собака — рост <35 см и вес <10 кг;
-            // средняя — рост до 55 см и вес до 25 кг; остальные — крупные.
-            string sizeGroup = height < 35 && weight < 10
-                ? "мелкая"
-                : height <= 55 && weight <= 25 ? "средняя" : "крупная";
-            ResultText.Text = $"Размерная группа породы «{cleanBreed}»: {sizeGroup}.";
-        }
-        else if (IndexChoice.IsChecked == true)
-        {
-            double index = (double)weight / height;
-            ResultText.Text = $"Индекс массивности породы «{cleanBreed}»: " +
-                              $"{index.ToString("0.000", CultureInfo.CurrentCulture)} кг/см " +
-                              "(вес ÷ высота в холке).";
-        }
-        else
-        {
-            double dailyFeedGrams = weight * 30.0;
-            if (ActiveCheck.IsChecked == true)
-                dailyFeedGrams *= 1.15;
+            case CalculationMode.SizeGroup:
+                // Учебные границы: мелкая — рост <35 см и вес <10 кг;
+                // средняя — рост до 55 см и вес до 25 кг; остальные — крупные.
+                string sizeGroup = height < 35 && weight < 10
+                    ? "мелкая"
+                    : height <= 55 && weight <= 25 ? "средняя" : "крупная";
+                ResultText = $"Размерная группа породы «{cleanBreed}»: {sizeGroup}.";
+                break;
 
-            ResultText.Text = $"Ориентировочная суточная норма корма для породы «{cleanBreed}»: " +
-                              $"{dailyFeedGrams.ToString("0", CultureInfo.CurrentCulture)} г.";
+            case CalculationMode.MassIndex:
+                double index = (double)weight / height;
+                ResultText = $"Индекс массивности породы «{cleanBreed}»: " +
+                             $"{index.ToString("0.000", CultureInfo.CurrentCulture)} кг/см " +
+                             "(вес ÷ высота в холке).";
+                break;
+
+            case CalculationMode.DailyFeed:
+                double dailyFeedGrams = weight * 30.0;
+                if (IsHighActivity)
+                    dailyFeedGrams *= 1.15;
+
+                ResultText = $"Ориентировочная суточная норма корма для породы «{cleanBreed}»: " +
+                             $"{dailyFeedGrams.ToString("0", CultureInfo.CurrentCulture)} г.";
+                break;
         }
 
-        StatusText.Text = "Расчёт выполнен.";
-        StatusBar.Text = "Расчёт выполнен успешно.";
+        StatusMessage = "Расчёт выполнен по нажатию кнопки.";
+        StatusBar.Text = "Данные проверены.";
     }
 
-    private bool TryReadPositiveInteger(string? text, string fieldName, int maximum, out int value)
+    private static bool TryReadPositiveInteger(
+        string? text, string fieldName, int maximum, out int value, out string error)
     {
         if (string.IsNullOrWhiteSpace(text))
         {
             value = 0;
-            ShowInputError($"Заполните поле «{fieldName}».");
+            error = $"Введите значение в поле «{fieldName}».";
             return false;
         }
 
         if (!int.TryParse(text, NumberStyles.Integer, CultureInfo.CurrentCulture, out value))
         {
             value = 0;
-            ShowInputError($"В поле «{fieldName}» введите целое число без дробной части.");
+            error = $"В поле «{fieldName}» нужно целое число без дробной части.";
             return false;
         }
 
         if (value <= 0 || value > maximum)
         {
-            ShowInputError($"Поле «{fieldName}» должно быть больше 0 и не превышать {maximum}.");
+            error = $"Поле «{fieldName}» должно быть больше 0 и не превышать {maximum}.";
             return false;
         }
 
+        error = string.Empty;
         return true;
     }
 
-    private void ShowInputError(string message)
+    private void ShowValidationMessage(string message)
     {
-        ResultText.Text = string.Empty;
-        StatusText.Text = $"Ошибка ввода: {message} Исправьте значение и повторите расчёт.";
-        StatusBar.Text = "Ошибка ввода.";
+        ResultText = message;
+        StatusMessage = "Исправьте данные и снова нажмите кнопку нужного расчёта.";
+        StatusBar.Text = "Проверьте введённые данные.";
     }
 
-    // Меню и панель инструментов используют один обработчик очистки.
     private void Clear_Click(object? sender, RoutedEventArgs e)
     {
         BreedInput.Clear();
         HeightInput.Clear();
         WeightInput.Clear();
-        SizeChoice.IsChecked = true;
-        ActiveCheck.IsChecked = false;
-        ResultText.Text = "Здесь появится результат расчёта.";
-        StatusText.Text = string.Empty;
+        IsHighActivity = false;
+        ResultText = "Введите данные о породе собаки.";
+        StatusMessage = "Поля очищены. Введите новые данные.";
         StatusBar.Text = "Поля очищены.";
     }
 
@@ -124,9 +171,85 @@ public partial class MainWindow : Window
 
     private void ToggleToolbar_Click(object? sender, RoutedEventArgs e)
     {
-        if (sender is MenuItem menuItem)
-            Toolbar.IsVisible = menuItem.IsChecked == true;
+        if (sender is MenuItem item)
+            Toolbar.IsVisible = item.IsChecked == true;
     }
+
+    private async void Settings_Click(object? sender, RoutedEventArgs e)
+    {
+        var settings = new SettingsWindow((int)Math.Round(Width), _themeValue);
+        await settings.ShowDialog(this);
+
+        if (!settings.IsApplied)
+            return;
+
+        Width = settings.WidthValue;
+        _themeValue = settings.ThemeValue;
+        RequestedThemeVariant = _themeValue switch
+        {
+            "Light" => ThemeVariant.Light,
+            "Dark" => ThemeVariant.Dark,
+            _ => ThemeVariant.Default
+        };
+
+        StatusBar.Text = SaveSettings()
+            ? "Параметры окна применены и сохранены."
+            : "Параметры применены, но файл настроек сохранить не удалось.";
+    }
+
+    private void LoadSettings()
+    {
+        if (!File.Exists(_settingsPath))
+            return;
+
+        try
+        {
+            string[] lines = File.ReadAllLines(_settingsPath);
+            if (lines.Length < 2 ||
+                !int.TryParse(lines[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out int width) ||
+                width < 720 || width > 1400 ||
+                !IsValidTheme(lines[1]))
+                return;
+
+            Width = width;
+            _themeValue = lines[1];
+            RequestedThemeVariant = _themeValue switch
+            {
+                "Light" => ThemeVariant.Light,
+                "Dark" => ThemeVariant.Dark,
+                _ => ThemeVariant.Default
+            };
+        }
+        catch (IOException)
+        {
+            // При недоступном файле остаются настройки по умолчанию.
+        }
+        catch (UnauthorizedAccessException)
+        {
+            // При отсутствии доступа остаются настройки по умолчанию.
+        }
+    }
+
+    private bool SaveSettings()
+    {
+        try
+        {
+            using var writer = new StreamWriter(_settingsPath, append: false);
+            writer.WriteLine(Width.ToString("0", CultureInfo.InvariantCulture));
+            writer.WriteLine(_themeValue);
+            return true;
+        }
+        catch (IOException)
+        {
+            return false;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
+    private static bool IsValidTheme(string theme) => theme is "Default" or "Light" or "Dark";
 
     private async void About_Click(object? sender, RoutedEventArgs e)
     {
@@ -145,7 +268,7 @@ public partial class MainWindow : Window
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
             Content = new StackPanel
             {
-                Margin = new Avalonia.Thickness(22),
+                Margin = new Thickness(22),
                 Spacing = 12,
                 Children =
                 {
@@ -159,4 +282,15 @@ public partial class MainWindow : Window
         closeButton.Click += (_, _) => aboutWindow.Close();
         await aboutWindow.ShowDialog(this);
     }
+
+    private void OnPropertyChanged(string propertyName) =>
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+
+    private enum CalculationMode
+    {
+        SizeGroup,
+        MassIndex,
+        DailyFeed
+    }
+
 }

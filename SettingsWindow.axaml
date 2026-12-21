@@ -1,0 +1,42 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="dogs.SettingsWindow"
+        Title="Параметры окна"
+        Width="440" Height="520"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner">
+
+  <Window.Styles>
+    <StyleInclude Source="avares://dogs/Styles/MyStyles.axaml" />
+  </Window.Styles>
+
+  <StackPanel Margin="24" Spacing="12">
+    <TextBlock Classes="heading" Text="Настройки окна" />
+
+    <Border Classes="card">
+      <StackPanel Spacing="10">
+        <TextBlock Classes="section-title" Text="Цветовая тема" />
+        <RadioButton x:Name="SystemThemeChoice" GroupName="ThemeChoice"
+                     Content="Системная тема" />
+        <RadioButton x:Name="LightThemeChoice" GroupName="ThemeChoice"
+                     Content="Светлая тема" />
+        <RadioButton x:Name="DarkThemeChoice" GroupName="ThemeChoice"
+                     Content="Тёмная тема" />
+      </StackPanel>
+    </Border>
+
+    <Border Classes="card">
+      <StackPanel Spacing="8">
+        <TextBlock Classes="section-title" Text="Ширина главного окна (720–1400 px)" />
+        <TextBox x:Name="WidthInput" PlaceholderText="Например, 860" />
+      </StackPanel>
+    </Border>
+
+    <TextBlock x:Name="ErrorText" Classes="status" TextWrapping="Wrap" />
+
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Content="Применить" Classes="primary" Click="Apply_Click" />
+      <Button Content="Отмена" Click="Cancel_Click" />
+    </StackPanel>
+  </StackPanel>
+</Window>

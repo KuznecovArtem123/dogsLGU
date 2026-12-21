@@ -1,7 +1,9 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="dogs.MainWindow"
+        x:CompileBindings="False"
         Title="Параметры породы собак"
+        Icon="/Assets/Арт.ico"
         Width="860" Height="700"
         MinWidth="720" MinHeight="560">
 
@@ -12,16 +14,25 @@
   <Grid RowDefinitions="Auto,Auto,*,Auto">
     <Menu Grid.Row="0">
       <MenuItem Header="Файл">
-        <MenuItem Header="Рассчитать" Click="Calculate_Click" />
         <MenuItem Header="Очистить поля" Click="Clear_Click" />
         <Separator />
         <MenuItem Header="Выход" Click="Exit_Click" />
       </MenuItem>
+      <MenuItem Header="Расчёт">
+        <MenuItem x:Name="SizeMenuItem" Header="Размерная группа"
+                  Click="SizeCalculation_Click" />
+        <MenuItem x:Name="IndexMenuItem" Header="Индекс массивности"
+                  Click="IndexCalculation_Click" />
+        <MenuItem x:Name="FeedMenuItem" Header="Суточная норма корма"
+                  Click="FeedCalculation_Click" />
+      </MenuItem>
       <MenuItem Header="Вид">
         <MenuItem Header="Показать панель инструментов"
                   ToggleType="CheckBox"
-                  IsChecked="True"
-                  Click="ToggleToolbar_Click" />
+                  IsChecked="True" Click="ToggleToolbar_Click" />
+      </MenuItem>
+      <MenuItem Header="Настройки">
+        <MenuItem Header="Параметры окна" Click="Settings_Click" />
       </MenuItem>
       <MenuItem Header="Справка">
         <MenuItem Header="О программе" Click="About_Click" />
@@ -33,15 +44,17 @@
                 Orientation="Horizontal"
                 Spacing="8"
                 Margin="16,8">
-      <Button Content="Рассчитать" Classes="primary" Click="Calculate_Click" />
-      <Button Content="Очистить" Click="Clear_Click" />
-      <Button Content="О программе" Click="About_Click" />
+      <Button Content="Размерная группа"
+              Click="SizeCalculation_Click" />
+      <Button Content="Индекс массивности"
+              Click="IndexCalculation_Click" />
+      <Button Content="Норма корма"
+              Click="FeedCalculation_Click" />
     </StackPanel>
 
     <ScrollViewer Grid.Row="2">
-      <StackPanel Spacing="14" Margin="24" MaxWidth="680" HorizontalAlignment="Center">
+      <StackPanel Spacing="14" Margin="24" Width="680" HorizontalAlignment="Center">
         <TextBlock Classes="heading" Text="Параметры породы собак" />
-        <TextBlock Text="Введите данные, выберите операцию и нажмите «Рассчитать»." TextWrapping="Wrap" />
 
         <Border Classes="card">
           <StackPanel Spacing="12">
@@ -51,39 +64,32 @@
                   ColumnSpacing="12"
                   RowSpacing="10">
               <TextBlock Grid.Row="0" Text="Название породы:" VerticalAlignment="Center" />
-              <TextBox x:Name="BreedInput" Grid.Row="0" Grid.Column="1" PlaceholderText="Например, лабрадор" />
+              <TextBox x:Name="BreedInput" Grid.Row="0" Grid.Column="1"
+                       PlaceholderText="Например, лабрадор" />
               <TextBlock Grid.Row="1" Text="Высота в холке (см):" VerticalAlignment="Center" />
-              <TextBox x:Name="HeightInput" Grid.Row="1" Grid.Column="1" PlaceholderText="Целое число, например 55" />
+              <TextBox x:Name="HeightInput" Grid.Row="1" Grid.Column="1"
+                       PlaceholderText="Целое число, например 55" />
               <TextBlock Grid.Row="2" Text="Вес (кг):" VerticalAlignment="Center" />
-              <TextBox x:Name="WeightInput" Grid.Row="2" Grid.Column="1" PlaceholderText="Целое число, например 28" />
+              <TextBox x:Name="WeightInput" Grid.Row="2" Grid.Column="1"
+                       PlaceholderText="Целое число, например 28" />
             </Grid>
           </StackPanel>
         </Border>
 
         <Border Classes="card">
           <StackPanel Spacing="10">
-            <TextBlock Classes="section-title" Text="Выберите операцию" />
-            <RadioButton x:Name="SizeChoice" GroupName="Operation"
-                         Content="Определить размерную группу" IsChecked="True" />
-            <RadioButton x:Name="IndexChoice" GroupName="Operation"
-                         Content="Рассчитать индекс массивности" />
-            <RadioButton x:Name="FeedChoice" GroupName="Operation"
-                         Content="Рассчитать суточную норму корма" />
+            <TextBlock Classes="section-title" Text="Дополнительные параметры" />
             <CheckBox x:Name="ActiveCheck"
-                      Content="Повышенная активность (+15% к норме корма)" />
+                      Content="Повышенная активность (+15% к норме корма)"
+                      IsChecked="{Binding IsHighActivity, Mode=TwoWay}" />
           </StackPanel>
         </Border>
-
-        <Button Content="Рассчитать" Classes="primary"
-                HorizontalAlignment="Left" Click="Calculate_Click" />
 
         <Border Classes="card">
           <StackPanel Spacing="8">
             <TextBlock Classes="section-title" Text="Результат" />
-            <TextBlock x:Name="ResultText" Classes="result"
-                       Text="Здесь появится результат расчёта."
-                       TextWrapping="Wrap" />
-            <TextBlock x:Name="StatusText" Classes="status" TextWrapping="Wrap" />
+            <TextBlock Classes="result" Text="{Binding ResultText}" TextWrapping="Wrap" />
+            <TextBlock Classes="status" Text="{Binding StatusMessage}" TextWrapping="Wrap" />
           </StackPanel>
         </Border>
       </StackPanel>
